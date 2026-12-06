@@ -76,6 +76,30 @@ new_a = np.where(mix, np.minimum(alpha, a_est), alpha)
 hair = np.array([0.16, 0.13, 0.12])
 F = np.where((mix & (new_a > 0))[..., None], hair, F)
 alpha = new_a
+# Hair and beard edges: against a plain light backdrop a pixel's coverage by (dark) hair is how much darker
+# it is than the backdrop. This keeps thin flyaway strands as soft, semi-transparent hair instead of
+# cutting them off, and never lowers alpha (max), so the face, collar and suit are untouched.
+warm = (rgb[..., 0] - rgb[..., 2]) > 0.12                       # skin, not hair
+hair_l = np.median(I_l[core & (ys < 60) & ~warm & (I_l < 0.3)])  # typical hair luminance
+n0 = 0.03                                                        # JPEG noise floor in the backdrop
+a_hair = np.clip((B_l - I_l - n0) / np.maximum(B_l - hair_l - n0, 1e-3), 0, 1)
+zone = (ys < 165) & ndimage.binary_dilation(core, iterations=22) & ~warm & ~collar   # head only: below it the backdrop has a shoulder shadow
+a_hair = np.where(zone, a_hair, 0)
+# keep only strands attached to the head; isolated flecks are JPEG noise
+lab3, n3 = ndimage.label(a_hair > 0.04)
+attached = np.unique(lab3[ndimage.binary_dilation(core, iterations=1) & (lab3 > 0)])
+a_hair = np.where(np.isin(lab3, attached[attached > 0]), a_hair, 0)
+a_new = np.where(zone, np.maximum(alpha, a_hair), alpha)
+grown = zone & (a_hair > alpha + 1e-3)
+Fd = (rgb - (1 - a_new[..., None]) * bg) / np.maximum(a_new[..., None], 1e-3)
+F = np.where(grown[..., None], np.clip(Fd, 0, 1), F)
+# soften the 8x8 JPEG stair-steps along the hair outline (edge band only; the interior stays solid)
+edge = zone & (a_new < 0.98) & (a_new > 0)
+smooth_a = ndimage.gaussian_filter(a_new, 0.8)
+alpha = np.where(edge | (zone & (smooth_a > 0.02) & (a_new == 0)), smooth_a, a_new)
+alpha = np.where(alpha < 0.05, 0, alpha)
+fill = (alpha > 0) & (a_new == 0)           # pixels the smoothing reached: give them hair colour
+F = np.where(fill[..., None], np.array([hair_l] * 3), F)
 rgba = np.dstack([np.clip(F, 0, 1), alpha])
 Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(out)
 Image.fromarray((tri * 255).astype(np.uint8)).save(out.replace('.png', '_trimap.png'))

@@ -80,8 +80,9 @@ def person_cx(a, laptop):
 def write(frames, shots, laptop_shot=2):
     for d in ("lg", "sm"):
         p = os.path.join(OUT, d)
-        shutil.rmtree(p, ignore_errors=True)
-        os.makedirs(p)
+        os.makedirs(p, exist_ok=True)  # empty it rather than delete it: a running dev server keeps the folder open
+        for f in os.listdir(p):
+            os.remove(os.path.join(p, f))
     meta = []
     for si, (fr, to) in enumerate(shots):
         alphas = [np.asarray(frames[i])[..., 3] for i in range(fr, to + 1)]
