@@ -74,6 +74,9 @@ export function Hud() {
             {d.label}
           </button>
         ))}
+        <a className="cv-pill" href={ME.resume} target="_blank" rel="noreferrer" data-cursor="PDF">
+          Résumé ↓
+        </a>
       </nav>
       <div className="hud-prog mono">
         <span ref={pct}>00%</span>

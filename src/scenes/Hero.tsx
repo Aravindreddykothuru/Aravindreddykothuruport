@@ -57,6 +57,9 @@ export function Hero() {
       </Back>
       <SceneShell id="hero" h={230} refFn={useSection('hero')}>
         <div className="hero-front panel" ref={front}>
+          <p className="hero-open mono hero-in">
+            <i /> {ME.open}
+          </p>
           <p className="hero-hi hero-in">
             Hi, I'm <b>{ME.full}</b> — {ME.sub}
           </p>

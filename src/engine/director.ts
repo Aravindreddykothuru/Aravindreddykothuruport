@@ -15,7 +15,7 @@ export const smooth = (a: number, b: number, x: number) => {
 export const DEFS = [
   { id: 'hero', label: 'Hello', shot: 0, a: 0, b: 1, x: 0.7, k: 1, h: 230 },
   { id: 'about', label: 'About', shot: 1, a: 0, b: 1, x: 0.27, k: 1, h: 280 },
-  { id: 'work', label: 'Work', shot: 2, a: 0, b: 1, x: 0.77, k: 0.86, h: 460 },
+  { id: 'work', label: 'Work', shot: 2, a: 0, b: 1, x: 0.77, k: 0.86, h: 580 },
   { id: 'journey', label: 'Journey', shot: 3, a: 0, b: 0.6, x: 0.26, k: 1, h: 240 },
   { id: 'skills', label: 'Toolkit', shot: 3, a: 0.6, b: 0.85, x: 0.5, k: 0.98, h: 280 },
   { id: 'awards', label: 'Awards', shot: 3, a: 0.85, b: 1, x: 0.75, k: 1, h: 320 },

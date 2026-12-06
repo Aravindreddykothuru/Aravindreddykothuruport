@@ -1,62 +1,10 @@
 import { useRef } from 'react';
-import { PROJECTS, type Project } from '../data';
+import { ME, MORE, PROJECTS } from '../data';
 import { clamp, easeInOut, easeOutCubic, sceneOf } from '../engine/director';
 import { set, useSection, useTick } from '../engine/hooks';
 import { Back, Label, SceneShell, fx, show } from './common';
 
-function Visual({ v }: { v: Project['visual'] }) {
-  if (v === 'calendar')
-    return (
-      <div className="vis vis-cal">
-        <div className="vis-h mono">Bookings · this month</div>
-        <div className="cal">
-          {Array.from({ length: 35 }, (_, i) => (
-            <i key={i} className={`c${(i * 7 + (i >> 2)) % 5}`} style={{ animationDelay: `${(i % 9) * 0.22}s` }} />
-          ))}
-        </div>
-        <div className="vis-f mono">
-          <span>● live</span>
-          <span>tractor · seeder · harvester</span>
-        </div>
-      </div>
-    );
-  if (v === 'face')
-    return (
-      <div className="vis vis-face">
-        <div className="faces">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="face" style={{ animationDelay: `${i * 0.6}s` }}>
-              <span className="mono">ID {(204 + i * 17).toString()}</span>
-            </div>
-          ))}
-        </div>
-        <div className="gauge">
-          <div className="ring" />
-          <b>96%</b>
-          <span className="mono">accuracy</span>
-        </div>
-      </div>
-    );
-  const recs = [
-    ['The Dark Knight Rises', 0.92],
-    ['Batman Begins', 0.88],
-    ['Inception', 0.71],
-    ['The Prestige', 0.66],
-    ['Interstellar', 0.61],
-  ] as const;
-  return (
-    <div className="vis vis-reco">
-      <div className="bubble q">Because you watched The Dark Knight…</div>
-      {recs.map(([t, sc], i) => (
-        <div className="rec" key={t} style={{ animationDelay: `${i * 0.15}s` }}>
-          <span>{t}</span>
-          <i style={{ width: `${sc * 100}%` }} />
-          <em className="mono">{sc.toFixed(2)}</em>
-        </div>
-      ))}
-    </div>
-  );
-}
+const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 export function Work() {
   const floor = useRef<HTMLDivElement>(null);
@@ -67,7 +15,7 @@ export function Work() {
   const ctr = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const s = sceneOf('work');
-  const N = PROJECTS.length;
+  const N = PROJECTS.length + 1; // featured projects + the "more on GitHub" card
 
   useTick(() => {
     show(floor.current, s.vis);
@@ -109,7 +57,7 @@ export function Work() {
           <div className="floor-grid" ref={grid} />
         </div>
       </Back>
-      <SceneShell id="work" h={460} refFn={useSection('work')}>
+      <SceneShell id="work" h={580} refFn={useSection('work')}>
         <div className="work-front" ref={front}>
           <div className="work-head">
             <Label n="02">Selected work</Label>
@@ -129,6 +77,14 @@ export function Work() {
                   </div>
                   <h3>{p.name}</h3>
                   <p>{p.line}</p>
+                  <dl className="metrics">
+                    {p.metrics.map((m) => (
+                      <div key={m.l}>
+                        <dt>{m.v}</dt>
+                        <dd className="mono">{m.l}</dd>
+                      </div>
+                    ))}
+                  </dl>
                   <div className="chips">
                     {p.chips.map((c) => (
                       <span key={c}>{c}</span>
@@ -149,23 +105,59 @@ export function Work() {
                       <i />
                       <i />
                       <i />
-                      <span className="mono">{p.live.replace('https://', '')}</span>
+                      <span className="mono">{host(p.live)}</span>
                     </div>
-                    <div className="win-body">
+                    <a className="win-body" href={p.live} target="_blank" rel="noreferrer" data-cursor="Visit">
                       <img
                         src={p.shot}
-                        alt={`${p.name} home page`}
+                        alt={`${p.name} live site, ${host(p.live)}`}
                         loading="lazy"
                         onError={(e) => e.currentTarget.closest('.win')?.classList.add('noshot')}
                       />
                       <div className="win-mock">
-                        <Visual v={p.visual} />
+                        <b>{p.name}</b>
+                        <span className="mono">Open {host(p.live)} ↗</span>
                       </div>
-                    </div>
+                    </a>
                   </div>
                 </div>
               </div>
             ))}
+            <div className="card card-more" ref={(el) => (cards.current[N - 1] = el)}>
+              <div className="more-head">
+                <div>
+                  <div className="card-meta mono">
+                    <b>0{N}</b> More on GitHub
+                  </div>
+                  <h3>
+                    And {MORE.length} more <span className="red">builds.</span>
+                  </h3>
+                </div>
+                <a href={ME.github} target="_blank" rel="noreferrer" data-cursor="Open" className="more-all">
+                  All repositories ↗
+                </a>
+              </div>
+              <div className="more-grid">
+                {MORE.map((m) => (
+                  <article className="mini" key={m.name}>
+                    <div className="mini-k mono">{m.kind}</div>
+                    <h4>{m.name}</h4>
+                    <p>{m.line}</p>
+                    <div className="mini-s mono">{m.stack.join(' · ')}</div>
+                    <div className="mini-links">
+                        {m.live && (
+                          <a href={m.live} target="_blank" rel="noreferrer" data-cursor="Visit">
+                            Live ↗
+                          </a>
+                        )}
+                        <a href={m.repo} target="_blank" rel="noreferrer" data-cursor="Open">
+                          Code ↗
+                        </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </SceneShell>

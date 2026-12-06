@@ -44,6 +44,22 @@ export function Contact() {
       </Back>
       <SceneShell id="contact" h={240} refFn={useSection('contact')}>
         <div className="contact-front" ref={front}>
+          <div className="avail">
+            <div className="avail-k mono">
+              <i /> Available now
+            </div>
+            <p className="avail-h">Open to any software role.</p>
+            <ul className="avail-roles">
+              {ME.roles.map((r) => (
+                <li key={r} className="mono">
+                  {r}
+                </li>
+              ))}
+            </ul>
+            <a className="avail-cv" href={ME.resume} target="_blank" rel="noreferrer" data-cursor="PDF">
+              Read my résumé ↗
+            </a>
+          </div>
           <div className="contact-label mono">
             <b>(06)</b> — Contact
           </div>

@@ -8,6 +8,19 @@ npm run build    # static site in dist/ (Vercel / Netlify / GitHub Pages)
 
 All text lives in `src/data.ts`. The résumé served by the site is `public/resume.pdf`.
 
+Project cards show screenshots of each live site from `public/projects/*.webp` (portrait crops,
+about 0.85 wide per 1 tall, to match the card's window). Re-capture them when a site changes.
+
+## Portrait
+
+`scripts/aravind_cutout.png` is cut from the original photo with `scripts/recut_still.py`
+(closed-form matting plus clean-up of the backdrop showing through the hair). To rebuild the frames from it:
+
+```
+python scripts/recut_still.py photo.jpg scripts/aravind_cutout.png   # pip install pymatting scipy pillow numpy
+python scripts/video_to_frames.py --still scripts/aravind_cutout.png
+```
+
 ## Swapping in the Google Flow video
 
 The frames in `public/frames/` are a stand-in made from the cut-out photo

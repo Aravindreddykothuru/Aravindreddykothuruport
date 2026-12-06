@@ -47,7 +47,10 @@ export async function loadFrames(onProgress: (p: number) => void): Promise<void>
   const m: Manifest = await (await fetch(base + 'manifest.json')).json();
   frames.manifest = m;
   frames.imgs = new Array(m.count).fill(null);
-  const dir = window.innerWidth < 820 ? 'sm' : 'lg';
+  // phones are narrow but their 2–3x screens draw the portrait ~600 CSS px tall, which the
+  // half-size set (440 px) can only fill by blurring; use it only where it is actually enough
+  const devicePx = window.innerHeight * 0.72 * (window.devicePixelRatio || 1);
+  const dir = window.innerWidth >= 820 || devicePx > 520 ? 'lg' : 'sm';
   const q = order(m);
   const need = Math.max(1, Math.ceil(m.count / 4));
   let done = 0;
